@@ -3,6 +3,8 @@
   "name": "Weather",
   "version": "1.1.0",
   "api": 1,
+  "min_ledge": "0.5.0",
+  "max_ledge": "0.9",
   "height": 272,
   "about": "Now, the next hours and the week ahead",
   "hosts": ["api.open-meteo.com", "geocoding-api.open-meteo.com"],

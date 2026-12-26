@@ -7,18 +7,26 @@ cd "${0:A:h}"
 work=$(mktemp -d)
 mkdir -p dist
 python3 - $work/list.json <<'PY'
-import hashlib, json, pathlib, sys
+import hashlib, json, pathlib, re, sys
 offers = []
 for d in sorted(pathlib.Path("plugins").iterdir()):
     p = json.loads((d / "plugin.json").read_text())
     assert p["id"] == d.name, d
     assert (d / "icon.svg").read_text().startswith("<svg"), f"{d}/icon.svg must start with <svg"
+    # Which Ledge it works with goes in the list only: older Ledges refuse packages with fields they don't know,
+    # and a range can then grow without a new version. A short maximum covers everything under it: 0.9 allows 0.9.7.
+    works = {k: p.pop(k, "") for k in ("min_ledge", "max_ledge")}
+    low, high = works["min_ledge"], works["max_ledge"]
+    assert re.fullmatch(r"\d+\.\d+\.\d+", low), f"{d}: min_ledge must look like 0.5.0"
+    assert re.fullmatch(r"\d+(\.\d+){0,2}", high), f"{d}: max_ledge must look like 0.9 or 0.9.2"
+    n = [int(x) for x in high.split(".")]
+    assert [int(x) for x in low.split(".")][:len(n)] <= n, f"{d}: min_ledge is above max_ledge"
     body = json.dumps({**p, "icon": (d / "icon.svg").read_text().strip(), "html": (d / "index.html").read_text()}, ensure_ascii=False).encode()
     f = pathlib.Path(f"dist/{p['id']}-{p['version']}.json")
     # A published version never changes: Ledge would refuse it, and people couldn't tell the two apart.
     assert not f.exists() or f.read_bytes() == body, f"{f} is already published. Raise the version in plugin.json."
     f.write_bytes(body)
-    offers.append({k: p[k] for k in ("id", "name", "version", "api", "about", "hosts", "links")} | {"size": len(body), "sha256": hashlib.sha256(body).hexdigest()})
+    offers.append({k: p[k] for k in ("id", "name", "version", "api", "about", "hosts", "links")} | works | {"size": len(body), "sha256": hashlib.sha256(body).hexdigest()})
 pathlib.Path(sys.argv[1]).write_text(json.dumps({"plugins": offers}, ensure_ascii=False))
 PY
 (cd "$ledge" && security find-generic-password -s "Ledge update key" -w | cargo run -q --example sign "ledge plugins" $work/list.json)
