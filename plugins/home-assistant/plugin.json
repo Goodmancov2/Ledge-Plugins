@@ -1,0 +1,13 @@
+{
+  "id": "home-assistant",
+  "name": "Home Assistant",
+  "version": "1.0.0",
+  "api": 1,
+  "min_ledge": "0.9.0",
+  "max_ledge": "0.9",
+  "height": 308,
+  "about": "Your rooms and devices, on pages you choose",
+  "hosts": [],
+  "links": [],
+  "home": true
+}

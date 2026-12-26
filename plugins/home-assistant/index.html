@@ -1,0 +1,372 @@
+<!-- Icons: Lucide, ISC licence. -->
+<style>
+svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block;width:18px;height:18px}
+#all{height:100%;display:flex;flex-direction:column}
+#track{flex:1;min-height:0;display:flex;gap:32px;overflow:auto hidden;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -16px;padding:0 16px;scroll-padding:0 16px}
+#track::-webkit-scrollbar,.scroll::-webkit-scrollbar{display:none}
+#track.held{scroll-snap-type:none}
+.pg{flex:none;width:100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column}
+.head{flex:none;height:32px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.head h2{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reads{display:flex;gap:16px;min-width:0;font-size:13px;color:var(--t2)}
+.reads span{display:flex;align-items:center;gap:4px;white-space:nowrap}
+.reads svg{width:14px;height:14px}
+.grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:4px 0 8px}
+.tile{position:relative;min-width:0;display:flex;align-items:center;gap:8px;padding:0 12px 0 8px;border-radius:20px;background:var(--card);transition:background-color .2s}
+.tile.w2{grid-column:span 2}.tile.w3{grid-column:span 3}.tile.w4{grid-column:span 4}
+.tile.on{background:#2c2c2e}
+.tile.off .ic{color:var(--t2)}
+.tile.lost{opacity:.45}
+.tile .hit{position:absolute;inset:0;border-radius:inherit}
+.tile:has(.hit:hover) .ic{background:var(--f2)}
+.tile.on:has(.hit:hover) .ic{background:var(--c)}
+.hit:focus-visible{box-shadow:inset 0 0 0 2px rgba(255,255,255,.75)}
+.ic{flex:none;width:36px;height:36px;border-radius:18px;display:grid;place-items:center;background:var(--f1);pointer-events:none;transition:background-color .2s,color .2s,scale .4s var(--spring)}
+.tile:has(.hit:active) .ic{scale:.9}
+.tile.on .ic{background:var(--c);color:#000}
+.nm{flex:1;min-width:0;pointer-events:none;line-height:16px}
+.nm b,.nm small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nm b{font-size:13px;font-weight:500}
+.nm small{font-size:12px;color:var(--t2)}
+.two .nm b{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+#track :not(.r1)>.two .nm small{display:none}
+.r1 .tile{flex-direction:column;align-items:flex-start;justify-content:space-between;padding:12px}
+.r1 .nm{flex:none;width:100%}
+.r1 .tile.has .nm{margin-top:auto}
+.r1 .ctl,.r1 .bar{width:100%;flex:none}
+.ctl{position:relative;flex:none;display:flex;align-items:center;gap:4px}
+.r1 .ctl{justify-content:space-between}
+.ctl output{min-width:44px;text-align:center;font-size:14px;font-weight:500}
+.ib{width:32px;height:32px;border-radius:16px;display:grid;place-items:center;background:var(--f1);transition:background-color .2s,scale .4s var(--spring)}
+.ib:hover{background:var(--f2)}
+.ib:active{scale:.9}
+.ib svg{width:16px;height:16px}
+.bar{position:relative;flex:0 0 44%;height:28px;-webkit-appearance:none;appearance:none;background:none;border-radius:14px;margin:0}
+.bar::-webkit-slider-runnable-track{height:28px;border-radius:14px;background:linear-gradient(90deg,var(--c) var(--v),var(--f1) var(--v))}
+.bar::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;background:none}
+.off .bar::-webkit-slider-runnable-track{background:var(--f1)}
+#foot{flex:none;height:20px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;font-size:12px;color:var(--t3)}
+#foot #edit{justify-self:end;color:var(--t2);border-radius:8px;padding:0 4px}
+#foot #edit:hover{color:var(--t1)}
+#said{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#dots{display:flex}
+#dots button{width:18px;height:20px;display:grid;place-items:center;color:var(--t3);border-radius:10px;transition:color .2s}
+#dots button:hover{color:var(--t2)}
+#dots button[aria-current]{color:var(--t1)}
+#dots i{width:6px;height:6px;border-radius:3px;background:currentColor}
+#dots svg{width:14px;height:14px;stroke-width:2.6}
+#dots button:last-child{width:22px;color:var(--t2)}
+#make{height:100%;display:flex;flex-direction:column;gap:8px}
+#make .top{display:flex;gap:8px}
+#name{flex:1}
+#cols{flex:1;min-height:0;display:grid;grid-template-columns:200px 1fr;gap:16px}
+.scroll{min-height:0;overflow:hidden auto;scrollbar-width:none}
+.pick{width:100%;height:36px;display:flex;align-items:center;gap:12px;padding:0 12px;border-radius:18px;text-align:left;font-size:13px}
+.pick:hover{background:var(--f1)}
+.pick:focus-visible{box-shadow:inset 0 0 0 2px rgba(255,255,255,.75)}
+.pick span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pick small{font-size:12px;color:var(--t2)}
+.pick i{flex:none;width:18px;height:18px;border-radius:9px;box-shadow:inset 0 0 0 1.5px var(--t3);display:grid;place-items:center}
+.pick i svg{display:none;width:12px;height:12px;stroke-width:3.2}
+.pick[aria-checked=true] i{background:#fff;color:#000;box-shadow:none}
+.pick[aria-checked=true] i svg{display:block}
+#none{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;color:var(--t2);font-size:13px}
+#none b{display:block;color:var(--t1);font-size:14px;font-weight:500}
+#none p{max-width:380px;text-wrap:pretty}
+</style>
+<div id="all"><div id="track"></div><div id="foot"><span id="said" role="status"></span><div id="dots" role="group" aria-label="Pages"></div><button id="edit">Edit page</button></div></div>
+<div id="make" hidden>
+  <div class="top"><input id="name" class="field" placeholder="Page name" aria-label="Page name" maxlength="30" spellcheck="false" autocomplete="off"><button class="btn" id="del">Remove</button><button class="btn" id="done">Done</button></div>
+  <div id="cols"><div class="scroll" id="rooms" role="group" aria-label="Rooms"></div><div class="scroll" id="things" role="group" aria-label="Devices"></div></div>
+</div>
+<div id="none" hidden><p id="why"></p><button class="btn" id="fix"></button></div>
+<script>
+const P = {"light": "<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\" /> <path d=\"M9 18h6\" /> <path d=\"M10 22h4\" />", "switch": "<path d=\"M12 2v10\" /> <path d=\"M18.4 6.6a9 9 0 1 1-12.77.04\" />", "plug": "<path d=\"M12 22v-5\" /> <path d=\"M15 8V2\" /> <path d=\"M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z\" /> <path d=\"M9 8V2\" />", "fan": "<path d=\"M10.827 16.379a6.082 6.082 0 0 1-8.618-7.002l5.412 1.45a6.082 6.082 0 0 1 7.002-8.618l-1.45 5.412a6.082 6.082 0 0 1 8.618 7.002l-5.412-1.45a6.082 6.082 0 0 1-7.002 8.618z\" /> <path d=\"M12 12v.01\" />", "cover": "<path d=\"M3 3h18\" /> <path d=\"M20 7H8\" /> <path d=\"M20 11H8\" /> <path d=\"M10 19h10\" /> <path d=\"M8 15h12\" /> <path d=\"M4 3v14\" /> <circle cx=\"4\" cy=\"19\" r=\"2\" />", "climate": "<path d=\"M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0\" />", "media": "<rect width=\"16\" height=\"20\" x=\"4\" y=\"2\" rx=\"2\" /> <path d=\"M12 6h.01\" /> <circle cx=\"12\" cy=\"14\" r=\"4\" /> <path d=\"M12 14h.01\" />", "scene": "<path d=\"M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z\" /> <circle cx=\"13.5\" cy=\"6.5\" r=\".5\" fill=\"currentColor\" /> <circle cx=\"17.5\" cy=\"10.5\" r=\".5\" fill=\"currentColor\" /> <circle cx=\"6.5\" cy=\"12.5\" r=\".5\" fill=\"currentColor\" /> <circle cx=\"8.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\" />", "run": "<path d=\"M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z\" /> <circle cx=\"12\" cy=\"12\" r=\"10\" />", "lock": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /> <path d=\"M7 11V7a5 5 0 0 1 10 0v4\" />", "open": "<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /> <path d=\"M7 11V7a5 5 0 0 1 9.9-1\" />", "door": "<path d=\"M10 21H2\" /> <path d=\"M10 3H7a2 2 0 0 0-2 2v16\" /> <path d=\"M14 12h.01\" /> <path d=\"M19 21V5a2 2 0 0 0-1.675-1.974l-6.163-1.013A1 1 0 0 0 10 3v18a1 1 0 0 0 1.124.992z\" /> <path d=\"M22 21h-3\" />", "wet": "<path d=\"M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05\" /> <path d=\"M12.56 6.6A11 11 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97\" />", "power": "<path d=\"M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z\" />", "other": "<path d=\"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2\" />", "edit": "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" /> <path d=\"m15 5 4 4\" />", "plus": "<path d=\"M5 12h14\" /> <path d=\"M12 5v14\" />", "minus": "<path d=\"M5 12h14\" />", "play": "<path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\" />", "pause": "<rect x=\"14\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\" /> <rect x=\"5\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\" />", "check": "<path d=\"M20 6 9 17l-5-5\" />"};
+const $ = id => document.getElementById(id), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const pic = k => { const s = el('span'); s.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`; return s.firstChild; };
+const track = $('track'), H = ledge.home, UNITS = 12, READS = 4;
+// pages: [{ name, own, rooms: [id], things: [id] }]. own is true once the name was typed.
+let D = { pages: [], page: 0, ...(ledge.data || {}) }, page = Math.max(0, Math.min(D.page, D.pages.length - 1));
+let now = {}, house = null, names = D.names || {}, classes = D.classes || {};
+const save = () => ledge.save({ ...D, names, classes }), kind = id => id.split('.')[0];
+const reading = id => ['sensor', 'binary_sensor', 'lock'].includes(kind(id));
+
+// ---- arranging
+// The order things sit in, and how much each gains from being wide.
+const RANK = { light: 0, climate: 1, media_player: 2, cover: 3, fan: 4, switch: 5, input_boolean: 6, scene: 7, script: 8, button: 9, input_button: 9 };
+const wants = id => { const a = now[id]?.a || {}, k = kind(id);
+  return k === 'climate' ? 5 : k === 'media_player' ? 4 : k === 'light' && dims(a) ? 3 : k === 'cover' && 'current_position' in a ? 2 : k === 'fan' && 'percentage' in a ? 2 : 0; };
+const dims = a => (a.supported_color_modes || []).some(m => m !== 'onoff');
+// Fills whole rows of four, so there is never a gap or a ragged end. Of all the ways to split the devices into
+// rows, it takes the one that gives room to those that can use it, and then the most even one.
+function arrange(ids) {
+  // Kinds stay together, unless putting the simple ones last gives something its controls.
+  const items = ids.map((id, i) => ({ id, i, w: 1, want: wants(id) })).sort((a, b) => (RANK[kind(a.id)] ?? 10) - (RANK[kind(b.id)] ?? 10) || a.i - b.i), n = items.length, last = [...items].sort((a, b) => !a.want - !b.want);
+  if (!n) return { rows: 1, items };
+  const rows = Math.min(UNITS / 4, n, Math.ceil((n + items.filter(t => t.want).length) / 4));
+  let best = null;
+  const split = (left, sizes) => {
+    if (sizes.length === rows) { if (!left) weigh(sizes); return; }
+    for (let k = Math.min(4, left); k > 0; k--) split(left - k, [...sizes, k]);
+  };
+  const weigh = sizes => { for (const list of [items, last]) fill(list, sizes); };
+  const fill = (list, sizes) => {
+    let at = 0, score = 0; const w = [];
+    for (const k of sizes) {
+      const row = list.slice(at, at += k), most = row.reduce((m, t, i) => t.want > row[m].want ? i : m, 0);
+      row.forEach((t, i) => { const x = k === 1 ? 4 : k === 2 ? 2 : k === 3 && i === most ? 2 : 1; w.push(x); if (x > 1) score += t.want ? 10 + t.want : -x; });
+      score -= (k - n / rows) ** 2;
+    }
+    if (!best || score > best.score) best = { score, w, list };
+  };
+  split(n, []);
+  best.list.forEach((t, i) => t.w = best.w[i]);
+  return { rows, items: best.list };
+}
+// Readings sit at the top, unless there is nothing else on the page.
+const tilesOf = p => { const t = p.things.filter(x => !reading(x)); return t.length ? t : p.things; };
+const readsOf = p => p.things.every(reading) ? [] : p.things.filter(reading).slice(0, READS);
+
+// ---- what a thing looks like
+const say = s => s === 'unavailable' ? 'Not responding' : s === 'unknown' || s == null ? '' : s[0].toUpperCase() + s.slice(1).replace(/_/g, ' ');
+const BIN = { door: ['Open', 'Closed'], garage_door: ['Open', 'Closed'], opening: ['Open', 'Closed'], window: ['Open', 'Closed'], motion: ['Motion', 'No motion'], occupancy: ['Occupied', 'Empty'], presence: ['Home', 'Away'], moisture: ['Wet', 'Dry'], smoke: ['Smoke', 'Clear'], gas: ['Gas', 'Clear'], battery: ['Low battery', 'Battery fine'], connectivity: ['Connected', 'Offline'], lock: ['Unlocked', 'Locked'], problem: ['Problem', 'Fine'] };
+const deg = v => (Math.round(v * 10) / 10) + '°';
+function face(id) {
+  const n = now[id], s = n?.s, a = n?.a || {}, k = kind(id), lost = !n || s === 'unavailable', cls = a.device_class || classes[id];
+  const f = { lost, on: false, icon: 'other', c: '#fff', text: n ? say(s) : '' };
+  if (k === 'light') { f.icon = 'light'; f.on = s === 'on'; f.c = a.rgb_color ? `rgb(${a.rgb_color.map(v => Math.round(v + (255 - v) * .25))})` : '#ffd38a'; if (f.on && dims(a)) { f.level = Math.max(1, Math.round((a.brightness ?? 255) / 2.55)); f.text = f.level + '%'; } else if (dims(a)) f.level = 0; }
+  else if (k === 'switch' || k === 'input_boolean') { f.icon = cls === 'outlet' ? 'plug' : 'switch'; f.on = s === 'on'; }
+  else if (k === 'fan') { f.icon = 'fan'; f.on = s === 'on'; if ('percentage' in a) { f.level = f.on ? a.percentage : 0; if (f.on) f.text = a.percentage + '%'; } }
+  else if (k === 'cover') { f.icon = ['door', 'garage', 'gate'].includes(cls) ? 'door' : 'cover'; f.on = s !== 'closed' && !lost; if ('current_position' in a) { f.level = a.current_position; if (f.on && f.level < 100 && s === 'open') f.text = f.level + '% open'; } }
+  else if (k === 'climate') { f.icon = 'climate'; f.on = !lost && s !== 'off'; f.c = a.hvac_action === 'cooling' || s === 'cool' ? '#7cc7ff' : a.hvac_action === 'heating' ? '#ff9f5a' : '#fff'; f.text = [a.current_temperature != null ? deg(a.current_temperature) : '', f.on ? { heating: 'Heating', cooling: 'Cooling' }[a.hvac_action] || '' : lost ? 'Not responding' : 'Off'].filter(Boolean).join(', '); f.warm = f.on && a.temperature != null; }
+  else if (k === 'media_player') { f.icon = 'media'; f.on = !['off', 'unavailable', 'standby', 'unknown', 'idle'].includes(s) && !!n; f.text = f.on && a.media_title ? a.media_title : f.text; if (f.on && a.volume_level != null) f.level = Math.round(a.volume_level * 100); f.playing = s === 'playing'; }
+  else if (k === 'scene') { f.icon = 'scene'; f.text = 'Scene'; }
+  else if (['script', 'button', 'input_button'].includes(k)) { f.icon = 'run'; f.text = 'Run'; }
+  else if (k === 'lock') { f.icon = s === 'locked' ? 'lock' : 'open'; }
+  else if (k === 'binary_sensor') { f.icon = ['door', 'window', 'opening', 'garage_door'].includes(cls) ? 'door' : cls === 'moisture' ? 'wet' : 'other'; f.text = BIN[cls] && !lost ? BIN[cls][s === 'on' ? 0 : 1] : f.text; }
+  else if (k === 'sensor') { f.icon = { temperature: 'climate', humidity: 'wet', moisture: 'wet', power: 'power', energy: 'power', battery: 'power' }[cls] || 'other'; const v = parseFloat(s), u = a.unit_of_measurement; f.text = lost ? 'Not responding' : isFinite(v) && u ? (Math.abs(v) >= 100 ? Math.round(v) : Math.round(v * 10) / 10) + (/^°/.test(u) ? '°' : u === '%' ? '%' : ' ' + u) : f.text; }
+  return f;
+}
+// "Bedroom lamp" is just "Lamp" on a page called Bedroom.
+function short(id, p) {
+  const full = now[id]?.a.friendly_name || names[id] || id.split('.')[1].replace(/_/g, ' '), room = p.title;
+  const cut = room && full.toLowerCase().startsWith(room.toLowerCase() + ' ') ? full.slice(room.length + 1) : full;
+  return cut[0].toUpperCase() + cut.slice(1);
+}
+
+// ---- doing things
+let busyAt = 0;
+async function act(id, what, v, guess) {
+  // Shows what should happen at once, and the truth a moment later.
+  if (guess && now[id]) { Object.assign(now[id], { ...guess, a: { ...now[id].a, ...guess.a } }); refresh(); }
+  busyAt = Date.now();
+  try { await H.act(id, what, v); note(''); } catch (e) { note(e.message); busyAt = 0; }
+  setTimeout(look, 700);
+}
+const HAS_TOGGLE = ['light', 'switch', 'input_boolean', 'fan', 'climate'];
+function press(id) {
+  const k = kind(id), f = face(id), s = now[id]?.s;
+  if (f.lost) return;
+  if (['scene', 'script', 'button', 'input_button'].includes(k)) { const t = tileOf(id); t?.classList.add('on'); setTimeout(() => t?.classList.remove('on'), 600); return act(id, 'run'); }
+  if (k === 'cover') return s === 'opening' || s === 'closing' ? act(id, 'stop') : act(id, f.on ? 'off' : 'on', undefined, { s: f.on ? 'closing' : 'opening' });
+  if (k === 'media_player') return f.on ? act(id, 'play', undefined, { s: f.playing ? 'paused' : 'playing' }) : act(id, 'on');
+  if (k === 'climate') return act(id, f.on ? 'off' : 'on');
+  if (HAS_TOGGLE.includes(k)) act(id, f.on ? 'off' : 'on', undefined, { s: f.on ? 'off' : 'on' });
+}
+const tileOf = id => track.querySelector(`[data-page="${page}"] [data-id="${CSS.escape(id)}"]`);
+
+function tile({ id, w }, p) {
+  const t = el('div', `tile w${w}`), hit = el('button', 'hit'), ic = el('span', 'ic'), nm = el('div', 'nm'); t.dataset.id = id;
+  hit.onclick = () => press(id);
+  nm.append(el('b'), el('small')); t.append(hit, ic, nm);
+  if (w > 1) {
+    const k = kind(id), a = now[id]?.a || {};
+    if (k === 'climate') {
+      const c = el('div', 'ctl'), out = el('output', 'num'), b = (n, icon, d) => { const x = el('button', 'ib'); x.ariaLabel = n; x.append(pic(icon)); x.onclick = () => warm(id, d); return x; };
+      c.append(b('Cooler', 'minus', -1), out, b('Warmer', 'plus', 1)); t.append(c); t.classList.add('has');
+    } else if (k === 'light' && dims(a) || k === 'cover' && 'current_position' in a || k === 'fan' && 'percentage' in a || k === 'media_player') {
+      const r = el('input', 'bar'); Object.assign(r, { type: 'range', min: 0, max: 100, ariaLabel: { light: 'Brightness', cover: 'Position', fan: 'Speed', media_player: 'Volume' }[k] + ', ' + short(id, p) });
+      r.oninput = () => { r.style.setProperty('--v', r.value + '%'); r.held = true; slide(id, +r.value); };
+      r.onchange = () => { r.held = false; clearTimeout(sliding); sliding = 0; send(id, +r.value); };
+      t.append(r); t.classList.add('has');
+    }
+  }
+  return t;
+}
+let sliding = 0;
+const send = (id, v) => kind(id) === 'light' && !v ? act(id, 'off', undefined, { s: 'off' }) : act(id, 'level', v, kind(id) === 'light' ? { s: 'on', a: { brightness: v * 2.55 } } : kind(id) === 'fan' ? { s: v ? 'on' : 'off', a: { percentage: v } } : kind(id) === 'media_player' ? { a: { volume_level: v / 100 } } : { a: { current_position: v } });
+// While a bar moves, a few messages a second. Blinds wait until it is let go.
+const slide = (id, v) => { if (kind(id) !== 'cover') sliding ||= setTimeout(() => { sliding = 0; H.act(id, kind(id) === 'light' && !v ? 'off' : 'level', kind(id) === 'light' && !v ? undefined : +tileOf(id).querySelector('.bar').value).catch(() => {}); busyAt = Date.now(); }, 200); };
+let warming = {};
+function warm(id, d) {
+  const a = now[id].a, step = a.target_temp_step || .5, v = Math.max(a.min_temp ?? 5, Math.min(a.max_temp ?? 35, a.temperature + d * step));
+  a.temperature = v; busyAt = Date.now(); refresh(); clearTimeout(warming[id]);
+  const send = () => { clearTimeout(warming[id]); delete later[id]; act(id, 'warmth', v); };
+  later[id] = send; warming[id] = setTimeout(send, 500);
+}
+// The dock may close as soon as the pointer leaves, so what was waiting goes out now.
+const later = {};
+document.documentElement.addEventListener('mouseleave', () => Object.values(later).forEach(f => f()));
+
+// ---- pages
+const still = matchMedia('(prefers-reduced-motion:reduce)');
+function build(p, i) {
+  const pg = el('div', 'pg'), head = el('div', 'head'), reads = el('div', 'reads num'), g = el('div', 'grid'), a = arrange(tilesOf(p));
+  pg.dataset.page = i; g.classList.add('r' + a.rows); g.style.gridTemplateRows = `repeat(${a.rows},1fr)`;
+  p.title = p.name;
+  reads.append(...readsOf(p).map(id => { const s = el('span'); s.dataset.id = id; return s; }));
+  head.append(el('h2', '', p.name), reads); g.append(...a.items.map(t => tile(t, p))); pg.append(head, g); pg.shape = a.items.map(t => t.id + t.w).join();
+  return pg;
+}
+function paint() {
+  $('make').hidden = true; $('none').hidden = !!D.pages.length; $('all').hidden = !D.pages.length;
+  if (!D.pages.length) return empty();
+  page = Math.max(0, Math.min(page, D.pages.length - 1));
+  track.replaceChildren(...D.pages.map(build));
+  $('dots').replaceChildren(...[...D.pages, null].map((p, i) => { const b = el('button'); b.title = b.ariaLabel = p ? p.name : 'Add a page'; b.append(p ? el('i') : pic('plus')); b.onclick = () => p ? go(i) : make(); return b; }));
+  refresh(); go(page, false);
+}
+function refresh() {
+  const p = D.pages[page], pg = track.children[page]; if (!p || !pg) return;
+  // A lamp may turn out to have a bar only once its details are known.
+  if (arrange(tilesOf(p)).items.map(t => t.id + t.w).join() !== pg.shape && !pg.querySelector(':active')) { const n = build(p, page); pg.replaceWith(n); return refresh(); }
+  for (const t of pg.querySelectorAll('[data-id]')) {
+    const id = t.dataset.id, f = face(id), name = short(id, p);
+    if (t.parentNode.classList.contains('reads')) { t.replaceChildren(pic(f.icon), f.text); t.title = name; t.ariaLabel = name + ', ' + f.text; continue; }
+    const k = kind(id), needs = !t.querySelector('.has,.bar,.ctl') && t.classList.length && (k === 'light' && dims(now[id]?.a || {}) || k === 'cover' && 'level' in f || k === 'fan' && 'level' in f) && !t.classList.contains('w1');
+    if (needs) { const n = tile({ id, w: +[...t.classList].find(c => /^w\d/.test(c)).slice(1) }, p); t.replaceWith(n); return refresh(); }
+    t.classList.toggle('on', f.on); t.classList.toggle('off', !f.on); t.classList.toggle('lost', f.lost); t.style.setProperty('--c', f.c);
+    const ic = t.querySelector('.ic'), want = k === 'media_player' && f.on ? (f.playing ? 'pause' : 'play') : f.icon; if (ic.dataset.is !== want) { ic.dataset.is = want; ic.replaceChildren(pic(want)); }
+    t.querySelector('b').textContent = name; t.querySelector('small').textContent = f.text; t.title = name; two(t, f.lost || reading(id) || k === 'climate' || k === 'media_player');
+    const hit = t.querySelector('.hit'); hit.ariaLabel = name + ', ' + f.text; if (HAS_TOGGLE.includes(k)) hit.setAttribute('aria-pressed', f.on);
+    const bar = t.querySelector('.bar'); if (bar && !bar.held) { bar.hidden = f.level == null; bar.value = f.level || 0; bar.style.setProperty('--v', (f.level || 0) + '%'); }
+    const ctl = t.querySelector('.ctl'); if (ctl) { ctl.hidden = !f.warm; if (f.warm) ctl.querySelector('output').textContent = deg(now[id].a.temperature); }
+  }
+}
+// A long name on a small tile takes the second line too. Its colour still tells on from off.
+function two(t, no) { t.classList.remove('two'); const b = t.querySelector('b'); if (!no && t.classList.contains('w1') && b.scrollWidth > b.clientWidth) t.classList.add('two'); }
+let moving = 0;
+const step = () => track.clientWidth;
+function go(n, smooth = true) {
+  n = Math.max(0, Math.min(D.pages.length - 1, n)); stop();
+  const from = track.scrollLeft, to = n * step(), changed = n !== page;
+  if (!smooth || still.matches || Math.abs(to - from) < 1) { track.scrollLeft = to; track.classList.remove('held'); at(n); }
+  else {
+    track.classList.add('held'); at(n);
+    const t0 = performance.now(), run = t => { const k = Math.min(1, Math.max(0, t - t0) / 420); track.scrollLeft = to - (to - from) * (1 - k) ** 4; if (k < 1) moving = requestAnimationFrame(run); else stop(true); };
+    moving = requestAnimationFrame(run);
+  }
+  if (changed) look();
+}
+function stop(done) { cancelAnimationFrame(moving); moving = 0; if (done) { track.classList.remove('held'); track.scrollLeft = page * step(); } }
+function at(n) {
+  page = n; [...track.children].forEach((p, i) => p.inert = i !== n);
+  [...$('dots').children].forEach((b, i) => i === n ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  refresh(); if (D.page !== n) { D.page = n; save(); }
+}
+let drag = null, rest;
+track.onwheel = () => { if (moving) { stop(); track.classList.remove('held'); } };
+track.onscroll = () => { if (drag || moving) return; clearTimeout(rest); rest = setTimeout(() => { if (drag || moving) return; const n = Math.round(track.scrollLeft / step()); if (n !== page) { at(n); look(); } }, 60); };
+track.onpointerdown = e => { if (e.button || e.target.closest('input')) return; const caught = !!moving; stop(); drag = { was: page, x: e.clientX, from: track.scrollLeft, on: caught, last: e.clientX, t: e.timeStamp, v: 0 }; };
+addEventListener('pointermove', e => {
+  if (!drag) return; if (!e.buttons) return drop();
+  const d = e.clientX - drag.x;
+  if (!drag.on) { if (Math.abs(d) < 6 || D.pages.length < 2) return; drag.on = true; track.classList.add('held'); track.setPointerCapture(e.pointerId); }
+  const dt = e.timeStamp - drag.t; if (dt > 0) drag.v = .6 * (e.clientX - drag.last) / dt + .4 * drag.v;
+  drag.last = e.clientX; drag.t = e.timeStamp; track.scrollLeft = drag.from - d;
+});
+function drop(e) {
+  const g = drag; drag = null; if (!g?.on) return;
+  // Letting go of a swipe must not press the device under the pointer.
+  const eat = c => { c.stopPropagation(); c.preventDefault(); }; addEventListener('click', eat, true); setTimeout(() => removeEventListener('click', eat, true), 50);
+  const v = e && e.timeStamp - g.t < 80 ? g.v : 0, d = track.scrollLeft - g.was * step();
+  go(Math.abs(v) > .4 ? g.was - Math.sign(v) : Math.abs(d) > step() * .3 ? g.was + Math.sign(d) : g.was);
+}
+addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
+addEventListener('keydown', e => { if ($('all').hidden || e.target.matches('input')) return; if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') go(page + (e.key === 'ArrowLeft' ? -1 : 1)); });
+addEventListener('resize', () => D.pages.length && go(page, false));
+
+// ---- choosing what is on a page
+let P0 = null, fresh = false;
+async function make(i) {
+  fresh = i == null; P0 = fresh ? { name: '', own: false, rooms: [], things: [] } : D.pages[i];
+  $('all').hidden = $('none').hidden = true; $('make').hidden = false; $('name').value = P0.name; $('del').textContent = fresh ? 'Cancel' : 'Remove';
+  $('rooms').replaceChildren(el('p', 'pick', 'Loading rooms…')); $('things').replaceChildren(); ledge.focus();
+  try { house = await H.rooms(); } catch (e) { $('make').hidden = true; return trouble(e.message); }
+  for (const [, , list] of house) for (const [id, n, c] of list) { names[id] = n || id; if (c) classes[id] = c; }
+  // Without rooms there is one list, so it is open from the start.
+  if (house.length === 1 && !house[0][0]) P0.rooms = [''];
+  rooms(); things();
+}
+const box = (label, on, f, extra) => { const b = el('button', 'pick'), i = el('i'); b.setAttribute('role', 'checkbox'); b.setAttribute('aria-checked', on); i.append(pic('check')); b.append(i, el('span', '', label)); if (extra) b.append(el('small', '', extra)); b.onclick = () => f(b.getAttribute('aria-checked') !== 'true', b); return b; };
+function rooms() {
+  const list = [...house].sort((a, b) => !a[0] - !b[0] || a[1].localeCompare(b[1]));
+  $('rooms').replaceChildren(...list.map(([id, name, all]) => box(name || (house.length > 1 ? 'No room' : 'All devices'), P0.rooms.includes(id), (on, b) => {
+    b.setAttribute('aria-checked', on);
+    const here = all.map(t => t[0]);
+    if (on) { P0.rooms.push(id); if (id) suggest(all); } else { P0.rooms = P0.rooms.filter(r => r !== id); P0.things = P0.things.filter(t => !here.includes(t)); }
+    if (!P0.own) $('name').value = P0.name = P0.rooms.map(r => house.find(h => h[0] === r)?.[1]).filter(Boolean).slice(0, 2).join(' and ');
+    things();
+  }, String(all.length))));
+  if (!list.length) $('rooms').replaceChildren(el('p', 'pick', 'No devices found'));
+}
+const full = id => reading(id) ? P0.things.filter(reading).length >= READS : P0.things.filter(t => !reading(t)).length >= UNITS;
+// A good start for a room: what you would switch, and its temperature and humidity.
+function suggest(all) {
+  const good = all.filter(([id]) => ['light', 'climate', 'media_player', 'cover', 'fan', 'switch'].includes(kind(id))).sort((a, b) => RANK[kind(a[0])] - RANK[kind(b[0])]).slice(0, 8);
+  const reads = ['temperature', 'humidity'].map(c => all.find(([id, , cls]) => kind(id) === 'sensor' && cls === c)).filter(Boolean);
+  for (const [id] of [...good, ...reads]) if (!P0.things.includes(id) && !full(id)) P0.things.push(id);
+}
+const KIND = { light: 'Light', switch: 'Switch', input_boolean: 'Switch', fan: 'Fan', cover: 'Cover', climate: 'Heating', media_player: 'Media', scene: 'Scene', script: 'Script', button: 'Button', input_button: 'Button', lock: 'Lock', sensor: 'Reading', binary_sensor: 'Reading' };
+function things() {
+  const at = $('things').scrollTop, seen = new Set(), all = P0.rooms.flatMap(r => house.find(h => h[0] === r)?.[2] || []).filter(([id]) => !seen.has(id) && seen.add(id)).sort((a, b) => (RANK[kind(a[0])] ?? 10) - (RANK[kind(b[0])] ?? 10));
+  $('things').replaceChildren(...all.map(([id, name]) => box(name || id, P0.things.includes(id), (on, b) => {
+    if (on && full(id)) { const s = b.querySelector('small'); s.textContent = reading(id) ? `Up to ${READS} readings` : `Up to ${UNITS} devices`; return; }
+    P0.things = on ? [...P0.things, id] : P0.things.filter(t => t !== id); b.setAttribute('aria-checked', on);
+  }, KIND[kind(id)])));
+  if (!all.length) $('things').replaceChildren(el('p', 'pick', 'Choose a room to see its devices'));
+  $('things').scrollTop = at;
+}
+$('name').onpointerdown = () => ledge.focus();
+$('name').oninput = () => { P0.name = $('name').value; P0.own = !!P0.name.trim(); };
+$('name').onkeydown = e => { if (e.key === 'Enter') $('done').click(); };
+$('done').onclick = () => {
+  if (!P0.things.length) { if (fresh) return paint(); D.pages = D.pages.filter(p => p !== P0); }
+  else { P0.name = P0.name.trim() || 'Home'; if (fresh) { D.pages.push(P0); page = D.pages.length - 1; } }
+  const used = new Set(D.pages.flatMap(p => p.things)); for (const o of [names, classes]) for (const k in o) if (!used.has(k)) delete o[k];
+  save(); paint(); look();
+};
+let sure = 0;
+$('del').onclick = () => {
+  if (!fresh && !sure) { $('del').textContent = 'Remove page?'; sure = setTimeout(() => { sure = 0; $('del').textContent = 'Remove'; }, 3000); return; }
+  clearTimeout(sure); sure = 0;
+  if (!fresh) { D.pages = D.pages.filter(p => p !== P0); save(); }
+  paint(); look();
+};
+$('edit').onclick = () => make(page);
+
+// ---- when there is nothing to show
+const note = s => { $('said').textContent = s; };
+function none(title, text, label, f) { $('all').hidden = $('make').hidden = true; $('none').hidden = false; $('why').replaceChildren(el('b', '', title), text); $('fix').textContent = label; $('fix').onclick = f; }
+const empty = () => none('No pages yet', 'Choose rooms and the devices you want from them. Ledge arranges them.', 'Add a page', () => make());
+const trouble = e => e === 'not connected' ? none('Connect Home Assistant', 'Its address and an access token go in Ledge’s settings.', 'Open settings', () => H.connect()) : none('That didn’t work', e, 'Try again', start);
+let timer = 0, asking = false;
+async function look() {
+  clearTimeout(timer); timer = setTimeout(look, 2000);
+  const p = D.pages[page]; if (!p || asking || !$('make').hidden) return;
+  asking = true; const t0 = Date.now();
+  try {
+    const v = await H.look(p.things);
+    // An answer from before the last press would make things flicker back.
+    if (t0 > busyAt + 400 && !sliding) { for (const id of p.things) if (!v[id]) delete now[id]; Object.assign(now, v); refresh(); }
+    note('');
+  } catch (e) { if (e.message === 'not connected') { clearTimeout(timer); trouble(e.message); } else note(e.message); }
+  asking = false;
+}
+async function start() {
+  if (D.pages.length) { paint(); return look(); }
+  $('all').hidden = true;
+  try { house = await H.rooms(); empty(); } catch (e) { trouble(e.message); }
+}
+start();
+</script>

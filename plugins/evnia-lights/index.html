@@ -1,15 +1,15 @@
 <style>
 label output{width:32px;text-align:right;color:var(--t2);font-variant-numeric:tabular-nums}
-#all{height:100%;display:grid;grid-template-columns:168px 1fr;column-gap:24px;align-items:center}
+#all{height:100%;display:grid;grid-template-columns:168px 1fr;column-gap:24px;align-items:start}
 #view{position:relative;height:144px}
 .glow,#glow{position:absolute;inset:14px 14px 26px;border-radius:30px;filter:blur(14px);transition:opacity .35s}
 #set{position:absolute;left:24px;right:24px;top:28px;height:68px;border-radius:6px;background:#000;box-shadow:0 0 0 1px var(--f2)}
 #set::after{content:"";position:absolute;left:50%;top:100%;width:44px;height:14px;margin-left:-22px;background:linear-gradient(#3a3a3c,#3a3a3c) 50% 0/6px 11px no-repeat,linear-gradient(#3a3a3c,#3a3a3c) 0 100%/44px 3px no-repeat;border-radius:2px}
 #side{align-self:start;display:flex;flex-direction:column;gap:12px;min-width:0}
-#modes{display:grid;grid-template-columns:repeat(4,1fr);height:32px;padding:2px;border-radius:16px;background:var(--f1);position:relative}
-#modes i{position:absolute;inset:2px auto 2px 2px;width:calc((100% - 4px)/4);border-radius:14px;background:#5a5a5e;transition:transform .4s var(--spring)}
-#modes button{position:relative;border-radius:14px;font-size:13px;color:var(--t2);transition:color .2s}
-#modes button[aria-checked=true],#modes button:hover{color:var(--t1)}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);height:32px;padding:2px;border-radius:16px;background:var(--f1);position:relative}
+.seg i{position:absolute;inset:2px auto 2px 2px;width:calc((100% - 4px)/4);border-radius:14px;background:#5a5a5e;transition:transform .4s var(--spring)}
+.seg button{position:relative;border-radius:14px;font-size:13px;color:var(--t2);transition:color .2s}
+.seg button[aria-checked=true],.seg button:hover{color:var(--t1)}
 #pane{min-height:60px;display:flex;flex-direction:column;justify-content:center;gap:12px}
 #pane p{font-size:13px;line-height:18px;color:var(--t2);text-wrap:pretty}
 #pane p b{color:var(--t1);font-weight:500}
@@ -23,11 +23,14 @@ input[type=range]{-webkit-appearance:none;appearance:none;flex:1;min-width:0;hei
 input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--t,var(--f2))}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:18px;margin-top:-6px;border-radius:9px;background:#fff;box-shadow:0 0 0 2px #000}
 #hue{--t:linear-gradient(90deg,#f00,#ff0 17%,#0f0 33%,#0ff 50%,#00f 67%,#f0f 83%,#f00)}
-#keep{width:44px;height:26px;border-radius:13px;background:var(--f2);padding:2px;flex:none;transition:background-color .2s}
-#keep::before{content:"";display:block;width:22px;height:22px;border-radius:11px;background:#fff;transition:transform .4s var(--spring)}
-#keep[aria-checked=true]{background:#30d158}
-#keep[aria-checked=true]::before{transform:translateX(18px)}
+.sw{width:44px;height:26px;border-radius:13px;background:var(--f2);padding:2px;flex:none;transition:background-color .2s}
+.sw::before{content:"";display:block;width:22px;height:22px;border-radius:11px;background:#fff;transition:transform .4s var(--spring)}
+.sw[aria-checked=true]{background:#30d158}
+.sw[aria-checked=true]::before{transform:translateX(18px)}
 .line{display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:13px}
+#more{display:flex;flex-direction:column;gap:12px}
+#fold{display:flex;flex-direction:column;gap:12px}
+#fold[hidden],#more[hidden]{display:none}
 #lost{position:absolute;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
 #lost p{color:var(--t2);max-width:380px;font-size:13px}
 #lost p b{display:block;color:var(--t1);font-weight:500;font-size:14px}
@@ -35,9 +38,17 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;heigh
 <div id="all">
   <div id="view" aria-hidden="true"><div id="glow"></div><div id="set"></div></div>
   <div id="side">
-    <div id="modes" role="radiogroup" aria-label="Lights"><i></i></div>
+    <div id="modes" class="seg" role="radiogroup" aria-label="Lights"><i></i></div>
     <div id="pane"></div>
     <label id="lvl"><span>Brightness</span><input type="range" id="level" min="5" max="100"></label>
+    <div id="more">
+      <div class="line"><span id="mvL">Movement</span><button id="moves" class="sw" role="switch" aria-labelledby="mvL"></button></div>
+      <div id="fold" hidden>
+        <div id="ways" class="seg" role="radiogroup" aria-label="Movement"><i></i></div>
+        <label><span>Speed</span><input type="range" id="speed" min="0" max="100"></label>
+        <div class="line" id="keepOn"><span id="kpL">Keep moving when this is closed</span><button id="keep2" class="sw" role="switch" aria-labelledby="kpL"></button></div>
+      </div>
+    </div>
   </div>
 </div>
 <div id="lost" hidden role="alert"><p><b>The monitor’s lights aren’t connected</b>Check the USB-C cable. If it’s in, unplug the monitor’s power for 10 seconds.</p><button class="btn" id="again">Try again</button></div>
@@ -46,7 +57,8 @@ const $ = id => document.getElementById(id), el = (t, p, ...k) => { const e = Ob
 const MODES = { color: 'Colour', screen: 'Screen', album: 'Album art', off: 'Off' };
 const SET = [['Warm white', '#ffb46b'], ['White', '#ffffff'], ['Red', '#ff1a10'], ['Orange', '#ff6a00'], ['Green', '#00e04b'], ['Teal', '#00d9c8'], ['Blue', '#0a4dff'], ['Purple', '#8a1fff'], ['Pink', '#ff2d8a'],
   ['Sunset', '#ff2d55', '#ff7a00', '#ffc400'], ['Aurora', '#00e08a', '#00a2ff', '#8a1fff'], ['Ocean', '#0033ff', '#00d9ff']];
-let D = { mode: 'screen', colors: ['#ffb46b'], hue: 30, level: 80, fade: 2, keep: false, ...(ledge.data || {}) }, album = [];
+let D = { mode: 'screen', colors: ['#ffb46b'], hue: 30, level: 80, fade: 2, keep: false, moves: false, way: 'drift', speed: 50, ...(ledge.data || {}) }, album = [];
+const WAYS = { drift: 'Drift', wave: 'Wave', breathe: 'Breathe', flicker: 'Flicker' }, move = () => D.moves ? { way: D.way, speed: D.speed } : null;
 const save = () => ledge.save(D);
 const hue = h => { const f = n => { const k = (n + h / 60) % 6; return Math.round(255 * (1 - Math.max(0, Math.min(k, 4 - k, 1)))).toString(16).padStart(2, '0'); }; return '#' + f(5) + f(3) + f(1); };
 const fill = c => c.length > 1 ? `linear-gradient(90deg,${c.join()})` : c[0];
@@ -56,7 +68,7 @@ let sent = 0;
 async function send() {
   const n = ++sent, L = ledge.lights;
   try {
-    const r = await (D.mode === 'color' ? L.show(D.colors, D.level) : D.mode === 'album' ? L.album(D.level, D.fade, D.keep) : D.mode === 'off' ? L.show(['#000000'], 0) : L.monitor());
+    const r = await (D.mode === 'color' ? L.show(D.colors, D.level, move(), D.keep) : D.mode === 'album' ? L.album(D.level, D.fade, D.keep, move()) : D.mode === 'off' ? L.show(['#000000'], 0) : L.monitor());
     if (n !== sent) return;
     $('lost').hidden = true; $('all').inert = false;
     if (D.mode === 'album') { album = r; draw(); }
@@ -66,6 +78,36 @@ async function send() {
 let due = 0;
 const soon = () => { due ||= setTimeout(() => { due = 0; send(); }, 25); };
 const set = p => { Object.assign(D, p); save(); draw(); send(); };
+
+// ---- movement. The same sums as in Ledge, so the picture shows what the lamps do.
+const still = matchMedia('(prefers-reduced-motion:reduce)');
+let tall = 0, ready = false, t = 0, last = 0, going = 0;
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), mix = (a, b, k) => a.map((x, i) => x + (b[i] - x) * k), dim = (c, k) => c.map(x => x * k);
+const rate = () => { const r = 4 ** ((D.speed - 50) / 50); return D.way === 'flicker' ? Math.min(r, 2) : r; };
+function around(c) {
+  if (c.length === 2) return c; if (c.length > 2) return [...c, ...c.slice(1, -1).reverse()];
+  const [one] = c, [r, g, b] = one, max = Math.max(...one);
+  return (max - Math.min(...one)) * 5 < max ? [one, dim(one, .35)] : [one, mix(one, [g, b, r], .35), one, mix(one, [b, r, g], .35)];
+}
+const noise = (i, n) => { const s = Math.sin(i * 12.9898 + (n % 4096) * 78.233) * 437.585; return s - Math.floor(s); };
+function lamp(c, i, x) {
+  if (D.way === 'drift') { const r = around(c), p = (((x * .5 - t / 16) % 1 + 1) % 1) * r.length, n = Math.floor(p) % r.length; return mix(r[n], r[(n + 1) % r.length], p % 1); }
+  const p = x * (c.length - 1), n = Math.min(Math.floor(p), Math.max(c.length - 2, 0)), here = mix(c[n], c[Math.min(n + 1, c.length - 1)], p - n);
+  if (D.way === 'wave') return dim(here, .2 + .8 * Math.exp(-(((x - ((t / 5) % 1 * 1.8 - .4)) / .2) ** 2)));
+  if (D.way === 'breathe') return dim(here, .6 + .4 * Math.cos(t / 6 * Math.PI * 2));
+  const m = Math.floor(t * 1.5), k = t * 1.5 % 1, f = k * k * (3 - 2 * k), a = noise(i, m), b = noise(i, m + 1); return dim(here, .45 + .55 * (a + (b - a) * f));
+}
+function live() {
+  const c = D.mode === 'color' ? D.colors : D.mode === 'album' ? album : [], on = D.moves && c.length && !still.matches;
+  if (!on) { cancelAnimationFrame(going); going = 0; return; }
+  if (!going) { last = performance.now(); going = requestAnimationFrame(tick); }
+}
+function tick(now) {
+  going = requestAnimationFrame(tick); if (now - last < 32) return;
+  t += Math.min(.1, (now - last) / 1000) * rate(); last = now;
+  const c = (D.mode === 'color' ? D.colors : album).map(rgb), N = 13;
+  $('glow').style.background = `linear-gradient(90deg,${Array.from({ length: N }, (_, i) => `rgb(${lamp(c, i, i / (N - 1)).map(Math.round)})`).join()})`;
+}
 
 function draw() {
   const c = D.mode === 'color' ? D.colors : D.mode === 'album' ? album : [], keys = Object.keys(MODES);
@@ -80,6 +122,18 @@ function draw() {
   if ($('hue')) $('hue').value = D.hue;
   if ($('keep')) $('keep').setAttribute('aria-checked', D.keep);
   if ($('fade')) { $('fade').value = D.fade; $('secs').textContent = D.fade ? D.fade + ' s' : 'Off'; }
+  const lit = D.mode === 'color' || D.mode === 'album', way = Object.keys(WAYS).indexOf(D.way);
+  $('more').hidden = !lit; $('moves').setAttribute('aria-checked', D.moves); $('speed').value = D.speed; $('keep2').setAttribute('aria-checked', D.keep);
+  $('keepOn').hidden = D.mode === 'album';   // it has this switch already
+  $('ways').querySelector('i').style.transform = `translateX(${way * 100}%)`;
+  [...$('ways').querySelectorAll('button')].forEach((b, i) => { b.setAttribute('aria-checked', i === way); b.tabIndex = i === way ? 0 : -1; });
+  if ($('fold').hidden === D.moves) {
+    $('fold').hidden = !D.moves;
+    if (D.moves && ready && !still.matches) $('fold').animate([{ opacity: 0, translate: '0 -8px' }, { opacity: 1, translate: '0 0' }], { duration: 260, delay: 60, fill: 'backwards', easing: 'cubic-bezier(.2,.8,.2,1)' });
+  }
+  // The dock makes room for what folded out.
+  const h = 68 + Math.max(172, $('side').offsetHeight); if (h !== tall) ledge.height(tall = h);
+  live();
   if ($('art')) $('art').textContent = album.length ? 'Colours from the song that’s playing' : 'Waiting for a song with artwork';
 }
 const PANES = {
@@ -87,11 +141,16 @@ const PANES = {
     el('div', { id: 'sw', role: 'radiogroup', ariaLabel: 'Colours' }, ...SET.map(([name, ...c]) => { const b = el('button', { title: name, ariaLabel: name, onclick: () => set({ colors: c }) }); b.setAttribute('role', 'radio'); b.style.background = fill(c); return b; })),
     el('label', {}, el('span', { textContent: 'Any colour' }), el('input', { type: 'range', id: 'hue', min: 0, max: 359, oninput: e => { D.hue = +e.target.value; D.colors = [hue(D.hue)]; draw(); soon(); }, onchange: save }))],
   screen: () => { const p = el('p'); p.innerHTML = 'The monitor matches its lights to the picture by itself.<br>Set Ambiglow to <b>Follow Video</b> in the monitor’s own menu once.'; return [p]; },
-  album: () => { const k = el('button', { id: 'keep', onclick: () => set({ keep: !D.keep }) }); k.setAttribute('role', 'switch'); k.setAttribute('aria-label', 'Keep matching when this is closed'); return [el('p', { id: 'art' }), el('div', { className: 'line' }, 'Keep matching when this is closed', k), el('label', {}, el('span', { textContent: 'Song fade' }), el('input', { type: 'range', id: 'fade', min: 0, max: 10, step: .5, oninput: e => { D.fade = +e.target.value; draw(); soon(); }, onchange: save }), el('output', { id: 'secs' }))]; },
+  album: () => { const k = el('button', { id: 'keep', className: 'sw', onclick: () => set({ keep: !D.keep }) }); k.setAttribute('role', 'switch'); k.setAttribute('aria-label', 'Keep matching when this is closed'); return [el('p', { id: 'art' }), el('div', { className: 'line' }, 'Keep matching when this is closed', k), el('label', {}, el('span', { textContent: 'Song fade' }), el('input', { type: 'range', id: 'fade', min: 0, max: 10, step: .5, oninput: e => { D.fade = +e.target.value; draw(); soon(); }, onchange: save }), el('output', { id: 'secs' }))]; },
   off: () => [el('p', { textContent: 'The lights stay off until you choose something else.' })],
 };
 $('modes').append(...Object.entries(MODES).map(([k, v]) => { const b = el('button', { textContent: v, onclick: () => set({ mode: k }) }); b.setAttribute('role', 'radio'); return b; }));
-$('modes').onkeydown = e => { const d = { ArrowLeft: 3, ArrowRight: 1 }[e.key]; if (!d) return; const k = Object.keys(MODES), i = (k.indexOf(D.mode) + d) % 4; set({ mode: k[i] }); $('modes').querySelectorAll('button')[i].focus(); };
+$('ways').append(...Object.entries(WAYS).map(([k, v]) => { const b = el('button', { textContent: v, onclick: () => set({ way: k }) }); b.setAttribute('role', 'radio'); return b; }));
+for (const [id, key, all] of [['modes', 'mode', MODES], ['ways', 'way', WAYS]]) $(id).onkeydown = e => { const d = { ArrowLeft: 3, ArrowRight: 1 }[e.key]; if (!d) return; const k = Object.keys(all), i = (k.indexOf(D[key]) + d) % 4; set({ [key]: k[i] }); $(id).querySelectorAll('button')[i].focus(); };
+$('moves').onclick = () => set({ moves: !D.moves });
+$('keep2').onclick = () => set({ keep: !D.keep });
+$('speed').oninput = e => { D.speed = +e.target.value; soon(); };
+$('speed').onchange = save;
 $('level').oninput = e => { D.level = +e.target.value; draw(); soon(); };
 $('level').onchange = save;
 $('again').onclick = send;
@@ -105,7 +164,7 @@ ledge.lights.onalbum = c => {
   }
   album = c; draw();
 };
-draw(); 
+draw(); ready = true;
 // Lights keep their colours when Ledge closes, so this only matters after the monitor was off.
 send();
 </script>

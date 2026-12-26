@@ -1,0 +1,13 @@
+{
+  "id": "ableton",
+  "name": "Ableton Live",
+  "version": "1.0.0",
+  "api": 1,
+  "min_ledge": "0.9.0",
+  "max_ledge": "0.9",
+  "height": 208,
+  "about": "Play, record, loop and tempo, and clips held for later",
+  "hosts": [],
+  "links": [],
+  "app": "ableton"
+}

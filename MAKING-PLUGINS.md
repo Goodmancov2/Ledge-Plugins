@@ -35,7 +35,7 @@ To publish a change, raise `version`, run `./pack.py` and push. Ledge offers it 
 
 ### plugin.json
 
-Every field is needed except `beta`, and no others are allowed.
+Every field is needed except `beta`. Official plugins have a few more, for lights, homes and other apps. Ledge refuses those from anyone else.
 
 | Field | Meaning |
 | --- | --- |
@@ -70,6 +70,7 @@ To take the tag off, delete the line, raise `version` and pack again. People who
 | `ledge.save(value)` | Keeps anything JSON can hold, up to 100 KB |
 | `ledge.data` | What you saved last, or `null` |
 | `ledge.focus()` | Asks for the keyboard. Call it from a click, before someone types |
+| `ledge.height(points)` | Changes the height of the open dock, 120 to 400. Needs `min_ledge` 0.9.0 |
 
 An example with the internet:
 
@@ -90,7 +91,7 @@ Ledge also gives your page a style sheet, [`page.css`](template/page.css), with 
 ## What a page can't do
 
 - Load anything from outside its own file: scripts, fonts, styles and pictures must be in the page. Pictures can be `data:` addresses
-- See the clipboard, files, calendar, music or other plugins
+- See the clipboard, files, calendar, music, other apps or other plugins
 - Keep running when its tab or the dock closes. Save what you need, and start from `ledge.data`
 - Fetch more than 30 times a minute, shared by all unofficial plugins
 

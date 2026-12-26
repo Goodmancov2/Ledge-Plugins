@@ -1,0 +1,56 @@
+<!-- Icons: Lucide, ISC licence. -->
+<style>
+.ib{flex:none;width:32px;height:32px;border-radius:16px;display:grid;place-items:center;transition:scale .4s var(--spring),background-color .2s}
+.ib:hover{background:var(--f1)}
+.ib:active{scale:.88}
+.ib svg{width:18px;height:18px}
+.first{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;font-size:13px;color:var(--t2)}
+.first p{max-width:400px;text-wrap:pretty}
+.first b{display:block;font-size:14px;font-weight:500;color:var(--t1)}
+.ib svg,.line svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#all{height:100%;display:flex;flex-direction:column;gap:12px}
+.top{display:flex;align-items:center;gap:8px}
+.top b{flex:1;min-width:0;font-size:13px;font-weight:400;color:var(--t2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#grid{flex:1;min-height:0;overflow:hidden auto;scrollbar-width:none;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-content:start;padding:2px}
+#grid::-webkit-scrollbar{display:none}
+.lut{position:relative;min-width:0}
+.lut .use{display:block;width:100%;text-align:left;border-radius:14px}
+canvas{display:block;width:100%;aspect-ratio:32/14;border-radius:14px;background:var(--card)}
+.lut .use:hover canvas{box-shadow:0 0 0 2px rgba(255,255,255,.75)}
+.lut span{display:block;padding:4px 4px 0;font-size:12px;line-height:16px;color:var(--t2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lut .use:hover span{color:var(--t1)}
+.lut .rm{position:absolute;right:6px;top:6px;width:26px;height:26px;background:rgba(0,0,0,.6);opacity:0;transition:opacity .2s}
+.lut:hover .rm,.lut .rm:focus-visible{opacity:1}
+.rm svg{width:14px;height:14px}
+</style>
+<div id="all" hidden><div class="top"><b id="said" role="status"></b><button class="btn" id="shelf">Add from shelf</button><button class="btn" id="folder">Open folder</button></div><div id="grid"></div></div>
+<div id="first" class="first" hidden><p id="why"></p><button class="btn" id="fix" hidden></button></div>
+<script>
+const P = {"trash": "<path d=\"M10 11v6\" /> <path d=\"M14 11v6\" /> <path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\" /> <path d=\"M3 6h18\" /> <path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\" />"};
+const $ = id => document.getElementById(id), el = (t, x) => { const e = document.createElement(t); if (x != null) e.textContent = x; return e; };
+let said = 0, was = '', state = {};
+const idle = () => !state.running ? 'Open a picture in Affinity, then choose a LUT' : 'Choose a LUT to add it as a layer in Affinity', say = s => { $('said').textContent = s; clearTimeout(said); said = setTimeout(() => $('said').textContent = idle(), 5000); };
+function draw(c, hex) { c.width = 32; c.height = 14; const g = c.getContext('2d'), d = g.createImageData(32, 14); for (let i = 0; i < 448; i++) { for (let k = 0; k < 3; k++) d.data[i * 4 + k] = parseInt(hex.substr(i * 6 + k * 2, 2), 16); d.data[i * 4 + 3] = 255; } g.putImageData(d, 0, 0); }
+async function list() {
+  const all = await ledge.app('luts'), key = JSON.stringify(all.map(l => l[0])); if (key === was) return; was = key;
+  $('grid').replaceChildren(...all.map(([file, hex]) => {
+    const d = el('div'), b = el('button'), c = el('canvas'), name = file.replace(/\.cube$/i, ''), x = el('button'); d.className = 'lut'; b.className = 'use'; b.title = name; x.className = 'rm ib'; x.title = x.ariaLabel = 'Move ' + name + ' to the Bin'; x.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${P.trash}</svg>`;
+    if (hex) draw(c, hex); else b.disabled = true;
+    b.append(c, el('span', hex ? name : name + ' can’t be read'));
+    b.onclick = async () => { say('Adding ' + name + '…'); try { await ledge.app('apply', file); say(name + ' added'); } catch (e) { say(e.message); } };
+    x.onclick = () => ledge.app('remove', file).then(list, e => say(e.message));
+    d.append(b, x); return d;
+  }));
+}
+function need(title, text, label, f) { $('all').hidden = true; $('first').hidden = false; $('why').replaceChildren(el('b', title), text); $('fix').hidden = !label; $('fix').textContent = label || ''; $('fix').onclick = f; }
+const shelf = () => ledge.app('shelf').then(n => { say(n === 1 ? 'LUT added' : n + ' LUTs added'); return look(); }).catch(e => { say(e.message); if (!$('first').hidden) $('why').lastChild.textContent = e.message; });
+async function look() {
+  const s = state = await ledge.app('state');
+  if (!s.found) return need('Affinity isn’t on this Mac', 'This works with Affinity 3.');
+  await list();
+  if (was === '[]') return need('No LUTs yet', 'Drop .cube files on the notch, then add them here.', 'Add from shelf', shelf);
+  $('all').hidden = false; $('first').hidden = true; if (!$('said').textContent) $('said').textContent = idle();
+}
+$('shelf').onclick = shelf; $('folder').onclick = () => ledge.app('folder');
+(async function loop() { try { await look(); } catch {} setTimeout(loop, 3000); })();
+</script>

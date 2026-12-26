@@ -1,0 +1,14 @@
+{
+  "id": "affinity-luts",
+  "name": "LUTs for Affinity",
+  "version": "1.0.0",
+  "api": 1,
+  "min_ledge": "0.9.0",
+  "max_ledge": "0.9",
+  "height": 320,
+  "about": "Keep your LUTs together, and add them as layers",
+  "hosts": [],
+  "links": [],
+  "app": "affinity",
+  "beta": true
+}

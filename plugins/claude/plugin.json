@@ -1,0 +1,13 @@
+{
+  "id": "claude",
+  "name": "Claude",
+  "version": "1.0.0",
+  "api": 1,
+  "min_ledge": "0.9.0",
+  "max_ledge": "0.9",
+  "height": 300,
+  "about": "Start chats and sessions, and see which are working",
+  "hosts": [],
+  "links": [],
+  "app": "claude"
+}
