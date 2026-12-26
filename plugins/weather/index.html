@@ -1,0 +1,113 @@
+<!-- Icons: Lucide, ISC licence. Weather data: Open-Meteo, CC BY 4.0. -->
+<style>
+#wx{height:100%;display:grid;grid-template-columns:172px 1fr;grid-template-rows:1fr auto;column-gap:20px}
+#now{display:flex;flex-direction:column;align-items:flex-start;padding-top:4px}
+#place{display:flex;align-items:center;max-width:172px;height:28px;padding:0 10px;margin-left:-10px;border-radius:14px;font-weight:500}
+#place span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#place:hover{background:var(--f1)}
+#temp{font-size:56px;line-height:60px;font-weight:200;margin-left:-3px}
+#sky,#feel{color:var(--t2);font-size:13px}
+#sky{color:var(--t1);font-size:14px}
+.row{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;text-align:center}
+.cell{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0;font-size:13px}
+.cell small{font-size:12px;line-height:16px;color:var(--t2)}
+.cell .wet{color:#64d2ff}
+.cell svg{width:20px;height:20px}
+#days{border-top:1px solid var(--line);margin-top:4px;padding-top:4px}
+#days .cell b{font-weight:400}
+#days .cell b+b{color:var(--t2)}
+#days .temps{display:flex;gap:6px}
+#foot{grid-column:1/-1;display:flex;justify-content:space-between;font-size:11px;line-height:14px;color:var(--t3)}
+#foot button:hover{color:var(--t1)}
+#find{height:100%;display:flex;flex-direction:column;gap:8px;padding-top:4px}
+#find .top{display:flex;gap:8px}
+#q{flex:1}
+#hits{flex:1;overflow:hidden}
+#hits button{display:flex;gap:8px;width:100%;height:36px;align-items:center;padding:0 16px;border-radius:18px;text-align:left}
+#hits button:hover,#hits button:focus{background:var(--f1);box-shadow:none}
+#hits:empty{display:none}
+#hits small{font-size:13px;color:var(--t2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#msg{margin:auto;color:var(--t2);text-align:center;max-width:340px}
+#msg:empty{display:none}
+svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block}
+</style>
+<div id="wx" hidden>
+  <div id="now"><button id="place" title="Change place"><span></span></button><div id="temp" class="num"></div><div id="sky"></div><div id="feel" class="num"></div></div>
+  <div><div id="hours" class="row num"></div><div id="days" class="row num"></div></div>
+  <div id="foot"><span id="age"></span><button id="credit">Weather data by Open-Meteo.com</button></div>
+</div>
+<div id="find" hidden>
+  <div class="top"><input id="q" class="field" placeholder="Town or city" aria-label="Town or city" spellcheck="false" autocomplete="off"><button class="btn" id="unit"></button><button class="btn" id="back">Cancel</button></div>
+  <div id="hits"></div><div id="msg"></div>
+</div>
+<script>
+const P = {"sun": "<circle cx=\"12\" cy=\"12\" r=\"4\" /> <path d=\"M12 2v2\" /> <path d=\"M12 20v2\" /> <path d=\"m4.93 4.93 1.41 1.41\" /> <path d=\"m17.66 17.66 1.41 1.41\" /> <path d=\"M2 12h2\" /> <path d=\"M20 12h2\" /> <path d=\"m6.34 17.66-1.41 1.41\" /> <path d=\"m19.07 4.93-1.41 1.41\" />", "moon": "<path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\" />", "partday": "<path d=\"M12 2v2\" /> <path d=\"m4.93 4.93 1.41 1.41\" /> <path d=\"M20 12h2\" /> <path d=\"m19.07 4.93-1.41 1.41\" /> <path d=\"M15.947 12.65a4 4 0 0 0-5.925-4.128\" /> <path d=\"M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6\" />", "partnight": "<path d=\"M13 16a3 3 0 0 1 0 6H7a5 5 0 1 1 4.9-6z\" /> <path d=\"M18.376 14.512a6 6 0 0 0 3.461-4.127c.148-.625-.659-.97-1.248-.714a4 4 0 0 1-5.259-5.26c.255-.589-.09-1.395-.716-1.248a6 6 0 0 0-4.594 5.36\" />", "cloud": "<path d=\"M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9\" />", "fog": "<path d=\"M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242\" /> <path d=\"M16 17H7\" /> <path d=\"M17 21H9\" />", "drizzle": "<path d=\"M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242\" /> <path d=\"M8 19v1\" /> <path d=\"M8 14v1\" /> <path d=\"M16 19v1\" /> <path d=\"M16 14v1\" /> <path d=\"M12 21v1\" /> <path d=\"M12 16v1\" />", "rain": "<path d=\"M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242\" /> <path d=\"M16 14v6\" /> <path d=\"M8 14v6\" /> <path d=\"M12 16v6\" />", "snow": "<path d=\"M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242\" /> <path d=\"M8 15h.01\" /> <path d=\"M8 19h.01\" /> <path d=\"M12 17h.01\" /> <path d=\"M12 21h.01\" /> <path d=\"M16 15h.01\" /> <path d=\"M16 19h.01\" />", "storm": "<path d=\"M6 16.326A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 .5 8.973\" /> <path d=\"m13 12-3 5h4l-3 5\" />"};
+const $ = id => document.getElementById(id), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const pic = k => { const s = el('span'); s.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`; return s; };
+// WMO weather codes.
+const sky = (c, day) => c === 0 ? [day ? 'sun' : 'moon', 'Clear'] : c === 1 ? [day ? 'partday' : 'partnight', 'Mostly clear'] : c === 2 ? [day ? 'partday' : 'partnight', 'Partly cloudy'] : c === 3 ? ['cloud', 'Overcast']
+  : c < 50 ? ['fog', 'Fog'] : c < 58 ? ['drizzle', c < 56 ? 'Drizzle' : 'Freezing drizzle'] : c < 66 ? ['rain', c === 61 ? 'Light rain' : c === 65 ? 'Heavy rain' : 'Rain'] : c < 68 ? ['rain', 'Freezing rain']
+  : c < 78 ? ['snow', c === 75 ? 'Heavy snow' : 'Snow'] : c < 83 ? ['rain', 'Showers'] : c < 87 ? ['snow', 'Snow showers'] : ['storm', 'Thunderstorm'];
+let D = { unit: /-US$/.test(navigator.language) ? 'F' : 'C', ...(ledge.data || {}) };
+const deg = c => Math.round(D.unit === 'F' ? c * 9 / 5 + 32 : c) + '°';
+
+function paint() {
+  const w = D.wx, c = w.current;
+  $('place').firstChild.textContent = D.place.name; $('temp').textContent = deg(c.temperature_2m);
+  $('sky').textContent = sky(c.weather_code, c.is_day)[1]; $('feel').textContent = 'Feels like ' + deg(c.apparent_temperature);
+  const hour = w.hourly.time.findIndex(t => t.slice(0, 13) >= c.time.slice(0, 13));
+  $('hours').replaceChildren(...w.hourly.time.slice(hour, hour + 8).map((t, i) => {
+    const j = hour + i, d = el('div', 'cell'), wet = w.hourly.precipitation_probability[j];
+    d.append(el('small', '', i ? t.slice(11, 13) : 'Now'), pic(sky(w.hourly.weather_code[j], w.hourly.is_day[j])[0]), el('span', '', deg(w.hourly.temperature_2m[j])), el('small', 'wet', wet >= 10 ? wet + '%' : ' '));
+    return d;
+  }));
+  $('days').replaceChildren(...w.daily.time.slice(0, 6).map((t, i) => {
+    const d = el('div', 'cell'), n = el('div', 'temps');
+    n.append(el('b', '', deg(w.daily.temperature_2m_max[i])), el('b', '', deg(w.daily.temperature_2m_min[i])));
+    d.append(el('small', '', i ? new Date(t + 'T12:00').toLocaleDateString(undefined, { weekday: 'short' }) : 'Today'), pic(sky(w.daily.weather_code[i], 1)[0]), n);
+    return d;
+  }));
+  const m = Math.round((Date.now() - D.at) / 60000);
+  $('age').textContent = m < 2 ? 'Updated just now' : m < 60 ? `Updated ${m} min ago` : `Updated ${Math.round(m / 60)} hr ago`;
+  $('wx').hidden = false; $('find').hidden = true;
+}
+async function load() {
+  const p = D.place;
+  // Rounded to about a kilometre: enough for weather.
+  const q = `latitude=${p.lat.toFixed(2)}&longitude=${p.lon.toFixed(2)}&timezone=auto&current=temperature_2m,apparent_temperature,weather_code,is_day&hourly=temperature_2m,weather_code,precipitation_probability,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=7`;
+  try {
+    const wx = JSON.parse(await ledge.get('https://api.open-meteo.com/v1/forecast?' + q));
+    if (p !== D.place) return;
+    D = { ...D, wx, at: Date.now() }; ledge.save(D); if ($('find').hidden || !$('hits').childElementCount) paint();
+  } catch (e) { if (D.wx) $('age').textContent += ', no connection'; else look('The weather couldn’t be loaded. Check your connection.'); }
+}
+function look(msg) {
+  $('wx').hidden = true; $('find').hidden = false; $('back').hidden = !D.wx; $('unit').textContent = D.unit === 'C' ? 'Use °F' : 'Use °C';
+  $('hits').replaceChildren(); $('q').value = ''; $('msg').textContent = msg || (D.wx ? '' : 'Type a town or city to see its weather');
+  ledge.focus(); $('q').focus();
+}
+let turn = 0, wait;
+$('q').oninput = () => { clearTimeout(wait); wait = setTimeout(search, 250); };
+async function search() {
+  const q = $('q').value.trim(), n = ++turn;
+  if (q.length < 2) return $('hits').replaceChildren();
+  try {
+    const r = JSON.parse(await ledge.get('https://geocoding-api.open-meteo.com/v1/search?count=4&name=' + encodeURIComponent(q).replace(/'/g, '%27'))).results || [];
+    if (n !== turn) return;
+    $('msg').textContent = r.length ? '' : 'No place by that name';
+    $('hits').replaceChildren(...r.map(h => {
+      const b = el('button'); b.append(el('span', '', h.name), el('small', '', [h.admin1, h.country].filter(x => x && x !== h.name).join(', ')));
+      b.onclick = () => { D = { unit: D.unit, place: { name: h.name, lat: h.latitude, lon: h.longitude } }; ledge.save(D); $('hits').replaceChildren(); $('msg').textContent = 'Loading…'; load(); };
+      return b;
+    }));
+  } catch (e) { if (n === turn) $('msg').textContent = 'No connection'; }
+}
+$('q').onkeydown = e => { if (e.key === 'Enter') $('hits').firstChild?.click(); };
+$('q').onpointerdown = () => ledge.focus();
+$('place').onclick = () => look();
+$('back').onclick = paint;
+$('unit').onclick = () => { D.unit = D.unit === 'C' ? 'F' : 'C'; ledge.save(D); if (D.wx) paint(); else look(); };
+$('credit').onclick = () => ledge.open('https://open-meteo.com/');
+if (D.wx) paint(); else if (!D.place) look();
+if (D.place && Date.now() - (D.at || 0) > 15 * 60000) load();
+</script>

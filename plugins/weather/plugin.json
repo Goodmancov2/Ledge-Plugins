@@ -1,0 +1,10 @@
+{
+  "id": "weather",
+  "name": "Weather",
+  "version": "1.0.0",
+  "api": 1,
+  "height": 272,
+  "about": "Now, the next hours and the week ahead",
+  "hosts": ["api.open-meteo.com", "geocoding-api.open-meteo.com"],
+  "links": ["open-meteo.com"]
+}
