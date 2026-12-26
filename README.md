@@ -12,7 +12,7 @@ Plugins can't see your clipboard, files, calendar or anything else on your Mac, 
 
 ## Installation
 
-1. Open Ledge and choose Settings > Plugins > Browse.
+1. Open Ledge, go to Settings and choose **Plugins** at the top.
 2. Choose **Get** next to a plugin.
 
 ## Usage
