@@ -17,8 +17,9 @@ Plugins can't see your clipboard, files, calendar or anything else on your Mac, 
 
 ## Usage
 
-- **Set your place:** open the Weather tab and type a town or city. Click its name to change it later.
-- **Switch between °C and °F:** click the place name, then **Use °F**.
+- **Add a town or city:** swipe or drag Weather to the last page, or click the search icon by the dots.
+- **Move between towns:** swipe, drag, click a dot or use the arrow keys.
+- **Remove a town, or switch between °C and °F:** use the search page.
 - **Remove a plugin:** Settings > Plugins > Remove. This deletes its data too.
 
 Icons are from [Lucide](https://lucide.dev). Weather data is by [Open-Meteo.com](https://open-meteo.com/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
