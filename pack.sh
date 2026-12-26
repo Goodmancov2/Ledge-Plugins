@@ -26,7 +26,7 @@ for d in sorted(pathlib.Path("plugins").iterdir()):
     # A published version never changes: Ledge would refuse it, and people couldn't tell the two apart.
     assert not f.exists() or f.read_bytes() == body, f"{f} is already published. Raise the version in plugin.json."
     f.write_bytes(body)
-    offers.append({k: p[k] for k in ("id", "name", "version", "api", "about", "hosts", "links")} | works | {"size": len(body), "sha256": hashlib.sha256(body).hexdigest()})
+    offers.append({k: p[k] for k in ("id", "name", "version", "api", "about", "hosts", "links")} | ({"lights": True} if p.get("lights") else {}) | works | {"size": len(body), "sha256": hashlib.sha256(body).hexdigest()})
 pathlib.Path(sys.argv[1]).write_text(json.dumps({"plugins": offers}, ensure_ascii=False))
 PY
 (cd "$ledge" && security find-generic-password -s "Ledge update key" -w | cargo run -q --example sign "ledge plugins" $work/list.json)
