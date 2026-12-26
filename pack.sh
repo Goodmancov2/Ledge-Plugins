@@ -21,12 +21,18 @@ for d in sorted(pathlib.Path("plugins").iterdir()):
     assert re.fullmatch(r"\d+(\.\d+){0,2}", high), f"{d}: max_ledge must look like 0.9 or 0.9.2"
     n = [int(x) for x in high.split(".")]
     assert [int(x) for x in low.split(".")][:len(n)] <= n, f"{d}: min_ledge is above max_ledge"
+    # Beta plugins are tagged and hidden until someone turns them on. Ledge 0.8.0 is the first that knows of them.
+    beta = p.pop("beta", False)
+    assert not beta or [int(x) for x in low.split(".")] >= [0, 8, 0], f"{d}: a beta plugin needs min_ledge 0.8.0 or later"
     body = json.dumps({**p, "icon": (d / "icon.svg").read_text().strip(), "html": (d / "index.html").read_text()}, ensure_ascii=False).encode()
     f = pathlib.Path(f"dist/{p['id']}-{p['version']}.json")
     # A published version never changes: Ledge would refuse it, and people couldn't tell the two apart.
     assert not f.exists() or f.read_bytes() == body, f"{f} is already published. Raise the version in plugin.json."
     f.write_bytes(body)
-    offers.append({k: p[k] for k in ("id", "name", "version", "api", "about", "hosts", "links")} | ({"lights": True} if p.get("lights") else {}) | works | {"size": len(body), "sha256": hashlib.sha256(body).hexdigest()})
+    # The readme also goes in the list only. Ledge shows it as text, under the plugin's name: the title is left out.
+    readme = re.sub(r"^# .*\n+", "", (d / "README.md").read_text()).strip() if (d / "README.md").exists() else ""
+    assert len(readme) <= 4000, f"{d}/README.md is longer than Ledge shows"
+    offers.append({k: p[k] for k in ("id", "name", "version", "api", "about", "hosts", "links")} | ({"lights": True} if p.get("lights") else {}) | works | ({"readme": readme} if readme else {}) | ({"beta": True} if beta else {}) | {"size": len(body), "sha256": hashlib.sha256(body).hexdigest()})
 pathlib.Path(sys.argv[1]).write_text(json.dumps({"plugins": offers}, ensure_ascii=False))
 PY
 (cd "$ledge" && security find-generic-password -s "Ledge update key" -w | cargo run -q --example sign "ledge plugins" $work/list.json)

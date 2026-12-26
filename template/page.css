@@ -1,0 +1,16 @@
+:root{--t1:#fff;--t2:#a1a1a6;--t3:#8a8a90;--f1:rgba(255,255,255,.1);--f2:rgba(255,255,255,.18);--line:rgba(255,255,255,.1);--card:#1c1c1e;--spring:cubic-bezier(.3,1.6,.5,1);color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#000;color:var(--t1);font:400 14px/20px -apple-system,"SF Pro Text",sans-serif;-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none;cursor:default}
+body{animation:in .3s cubic-bezier(.22,1,.36,1)}
+@keyframes in{from{opacity:0;transform:translateY(-8px)}}
+button,input{font:inherit;color:inherit;background:none;border:0;outline:0}
+[hidden]{display:none!important}
+.num{font-variant-numeric:tabular-nums}
+.btn{height:32px;padding:0 16px;border-radius:16px;background:var(--f1);font-size:13px;font-weight:500;white-space:nowrap;transition:scale .4s var(--spring),background-color .2s}
+.btn:hover{background:var(--f2)}
+.btn:active{scale:.94;transition-duration:.08s,.2s}
+.field{height:32px;padding:0 16px;border-radius:16px;background:var(--f1);font-size:13px;min-width:0}
+.field::placeholder{color:var(--t3)}
+:focus-visible{box-shadow:0 0 0 2px #000,0 0 0 4px rgba(255,255,255,.75)}
+.field:focus{box-shadow:none;background:var(--f2)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

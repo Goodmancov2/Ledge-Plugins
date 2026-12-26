@@ -1,0 +1,29 @@
+<style>
+#all{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+output{font-size:56px;line-height:60px;font-weight:600}
+#row{display:flex;gap:8px}
+</style>
+<div id="all">
+  <output class="num" id="n" aria-live="polite">0</output>
+  <div id="row">
+    <button class="btn" id="less">Take one away</button>
+    <button class="btn" id="more">Add one</button>
+    <button class="btn" id="reset">Reset</button>
+  </div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+// What was saved last time, or null the first time.
+let count = ledge.data?.count ?? 0;
+function set(n) {
+  count = Math.max(0, n);
+  $('n').textContent = count;
+  $('less').disabled = $('reset').disabled = !count;
+  ledge.save({ count });
+}
+$('more').onclick = () => { set(count + 1); ledge.focus(); };   // focus lets the arrow keys work after a click
+$('less').onclick = () => { set(count - 1); ledge.focus(); };
+$('reset').onclick = () => set(0);
+addEventListener('keydown', e => { if (e.key === 'ArrowUp') set(count + 1); if (e.key === 'ArrowDown') set(count - 1); });
+$('n').textContent = count; $('less').disabled = $('reset').disabled = !count;
+</script>

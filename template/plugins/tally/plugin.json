@@ -1,0 +1,12 @@
+{
+  "id": "tally",
+  "name": "Tally",
+  "version": "1.0.0",
+  "api": 1,
+  "min_ledge": "0.8.0",
+  "max_ledge": "0.9",
+  "height": 180,
+  "about": "Counts things, one press at a time",
+  "hosts": [],
+  "links": []
+}

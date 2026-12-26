@@ -29,6 +29,9 @@ Plugins can't see your clipboard, files, calendar or anything else on your Mac, 
 - **Match the lights to the screen:** set Ambiglow to Follow Video in the monitor's own menu once, then choose Screen in Evnia Lights.
 - **If the lights aren't found:** check the USB-C cable, then unplug the monitor's power for 10 seconds.
 - **Lights without Ledge:** use the separate [Evnia Lights app](https://github.com/Goodmancov2/Evnia-Lights). The two stay in step.
+- **See untested plugins:** turn on Show beta plugins in Settings > Plugins. They are tagged Beta, untested.
+- **Read how one works:** choose Read me next to it in Settings > Plugins.
+- **Make your own:** follow the [guide](MAKING-PLUGINS.md) and start from the [template](template).
 - **Remove a plugin:** Settings > Plugins > Remove. This deletes its data too.
 
 Icons are from [Lucide](https://lucide.dev). Weather data is by [Open-Meteo.com](https://open-meteo.com/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
