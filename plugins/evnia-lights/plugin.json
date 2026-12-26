@@ -1,0 +1,13 @@
+{
+  "id": "evnia-lights",
+  "name": "Evnia Lights",
+  "version": "1.0.0",
+  "api": 1,
+  "min_ledge": "0.7.0",
+  "max_ledge": "0.9",
+  "height": 240,
+  "about": "Ambiglow colours for the Philips Evnia 32M2N8900",
+  "hosts": [],
+  "links": [],
+  "lights": true
+}

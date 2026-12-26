@@ -48,6 +48,14 @@
 #msg{margin:auto;color:var(--t2);text-align:center;max-width:340px}
 #msg:empty{display:none}
 svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block}
+#small{width:100%;height:84px;display:flex;align-items:center;gap:12px;padding:0 16px;border-radius:24px;background:var(--card);text-align:left;transition:background-color .2s}
+#small:hover{background:#2c2c2e}
+#small:focus-visible{box-shadow:inset 0 0 0 2px rgba(255,255,255,.75)}
+#small svg{width:32px;height:32px;stroke-width:1.4}
+#small b{font-size:32px;line-height:36px;font-weight:300}
+#small div{flex:1;min-width:0;text-align:right;font-size:13px;line-height:18px;color:var(--t2)}
+#small div>*{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#small strong{font-size:14px;font-weight:500;color:var(--t1)}
 </style>
 <div id="all">
   <div id="track">
@@ -147,6 +155,7 @@ async function load(t) {
   // Rounded to about a kilometre: enough for weather.
   const q = `latitude=${t.lat.toFixed(2)}&longitude=${t.lon.toFixed(2)}&timezone=auto&current=temperature_2m,apparent_temperature,weather_code,is_day&hourly=temperature_2m,weather_code,precipitation_probability,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=7`;
   try { t.wx = JSON.parse(await ledge.get('https://api.open-meteo.com/v1/forecast?' + q)); t.at = Date.now(); delete t.off; } catch (e) { t.off = true; }
+  if (ledge.glance) { if (!t.off) save(); return small(); }
   const i = D.towns.indexOf(t); if (i < 0) return;
   if (!t.off) save();
   track.children[i].replaceWith(town(t)); track.children[i].inert = i !== page; if (i === page) at(i);
@@ -206,7 +215,15 @@ addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
 addEventListener('keydown', e => { if (e.target !== $('q') && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) go(page + (e.key === 'ArrowLeft' ? -1 : 1)); });
 addEventListener('resize', () => go(page, false));
 
-paint(); go(page, false);
-if (!D.towns.length) type();
-(async () => { for (const t of [D.towns[page], ...D.towns].filter(Boolean)) if (Date.now() - (t.at || 0) > 15 * 60000 && !t.off) await load(t); })();
+// The small version on Ledge's Home: the town that was open last. A click opens the rest.
+function small() {
+  const t = D.towns[page], w = t?.wx, c = w?.current, b = el('button'), about = el('div'); b.id = 'small'; b.onclick = () => ledge.more();
+  if (c) {
+    b.append(pic(sky(c.weather_code, c.is_day)[0]), el('b', 'num', deg(c.temperature_2m)));
+    about.append(el('strong', '', t.name), el('span', '', sky(c.weather_code, c.is_day)[1]), el('span', 'num', `${deg(w.daily.temperature_2m_max[0])} / ${deg(w.daily.temperature_2m_min[0])}`));
+  } else { b.append(pic('partday')); about.append(el('strong', '', t ? t.name : 'Weather'), el('span', '', t ? (t.off ? 'No connection' : 'Loading…') : 'Add a town or city')); }
+  b.append(about); document.body.replaceChildren(b);
+}
+if (ledge.glance) small(); else { paint(); go(page, false); if (!D.towns.length) type(); }
+(async () => { for (const t of (ledge.glance ? [D.towns[page]] : [D.towns[page], ...D.towns]).filter(Boolean)) if (Date.now() - (t.at || 0) > 15 * 60000 && !t.off) await load(t); })();
 </script>
